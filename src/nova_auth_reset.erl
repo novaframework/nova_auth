@@ -4,8 +4,6 @@ Password reset token management. Generates time-limited reset tokens and
 handles the reset flow, invalidating all existing tokens on success.
 """.
 
--include_lib("kura/include/kura.hrl").
-
 -export([
     generate_reset_token/2,
     reset_password/3

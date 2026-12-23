@@ -1,7 +1,6 @@
 -module(nova_auth_integration_SUITE).
 -behaviour(ct_suite).
 -include_lib("stdlib/include/assert.hrl").
--include_lib("kura/include/kura.hrl").
 
 -export([
     all/0,
