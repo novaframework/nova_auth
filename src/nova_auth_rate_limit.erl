@@ -54,7 +54,7 @@ stop(_State) ->
 
 -doc false.
 -spec pre_request(cowboy_req:req(), term(), map(), term()) ->
-    {ok, cowboy_req:req(), map()} | {stop, cowboy_req:req()}.
+    {ok, cowboy_req:req(), map()} | {stop, cowboy_req:req(), map()}.
 pre_request(Req, _State, PluginState, _) ->
     #{
         limiter := LimiterName,
@@ -84,7 +84,7 @@ pre_request(Req, _State, PluginState, _) ->
             ),
             Req2 = cowboy_req:set_resp_body(Body, Req1),
             Req3 = cowboy_req:reply(429, Req2),
-            {stop, Req3}
+            {stop, Req3, PluginState}
     end.
 
 -doc false.

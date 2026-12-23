@@ -10,7 +10,8 @@
 ]).
 -export([
     init_returns_defaults/1,
-    seki_limiter_created/1
+    seki_limiter_created/1,
+    deny_stops_with_state/1
 ]).
 
 all() ->
@@ -20,7 +21,8 @@ groups() ->
     [
         {rate_limit_tests, [], [
             init_returns_defaults,
-            seki_limiter_created
+            seki_limiter_created,
+            deny_stops_with_state
         ]}
     ].
 
@@ -50,3 +52,23 @@ seki_limiter_created(_Config) ->
     {allow, #{remaining := 0}} = seki:check(LimiterName, {127, 0, 0, 1}),
     {deny, #{retry_after := _}} = seki:check(LimiterName, {127, 0, 0, 1}),
     seki:delete_limiter(LimiterName).
+
+deny_stops_with_state(_Config) ->
+    Opts = #{
+        limiter => test_deny_limiter,
+        limit => 1,
+        window => 60000,
+        algorithm => sliding_window,
+        key_fun => fun(_) -> deny_key end
+    },
+    Req = nova_auth_test_typing:ill_typed(#{method => ~"GET", pid => self(), streamid => 1}),
+    ?assertMatch({ok, _, Opts}, nova_auth_rate_limit:pre_request(Req, #{}, Opts, undefined)),
+    ?assertMatch(
+        {stop, #{has_sent_resp := true}, Opts},
+        nova_auth_rate_limit:pre_request(Req, #{}, Opts, undefined)
+    ),
+    receive
+        {{_, 1}, {response, 429, #{~"retry-after" := _}, _}} -> ok
+    after 1000 -> ct:fail(no_429)
+    end,
+    seki:delete_limiter(test_deny_limiter).
