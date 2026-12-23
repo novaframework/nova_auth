@@ -19,11 +19,18 @@ store(Req, Actor) when is_map(Actor) ->
 fetch(Req) ->
     case nova_session:get(Req, ?SESSION_KEY) of
         {ok, Bin} when is_binary(Bin) ->
-            %% eqwalizer:fixme - binary_to_term returns term()
-            {ok, binary_to_term(Bin)};
+            decode(binary_to_term(Bin));
         _ ->
             {error, not_found}
     end.
+
+-spec decode(dynamic()) -> {ok, nova_auth:actor()} | {error, not_found}.
+decode(#{id := Id, provider := Provider} = Actor) when
+    (is_binary(Id) orelse is_integer(Id)), is_atom(Provider)
+->
+    {ok, Actor};
+decode(_) ->
+    {error, not_found}.
 
 -doc "Clear the actor from the Nova session.".
 -spec delete(cowboy_req:req()) -> {ok, cowboy_req:req()} | {error, atom()}.

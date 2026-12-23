@@ -69,6 +69,6 @@ config(Mod, Key) ->
     maps:get(Key, config(Mod)).
 
 -doc "Evict the cached configuration for `Mod` from persistent_term.".
--spec invalidate_cache(module()) -> true.
+-spec invalidate_cache(module()) -> boolean().
 invalidate_cache(Mod) ->
     persistent_term:erase({nova_auth, Mod}).
