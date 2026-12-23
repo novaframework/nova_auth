@@ -4,8 +4,6 @@ Email confirmation token management. Generates confirmation tokens and
 handles the confirmation flow by setting `confirmed_at` on the user record.
 """.
 
--include_lib("kura/include/kura.hrl").
-
 -export([
     generate_confirm_token/2,
     confirm_user/2

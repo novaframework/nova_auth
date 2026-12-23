@@ -4,8 +4,6 @@ Session token lifecycle management. Handles creating, validating, and
 deleting session tokens backed by the configured Kura repo.
 """.
 
--include_lib("kura/include/kura.hrl").
-
 -export([
     generate_session_token/2,
     get_user_by_session_token/2,
