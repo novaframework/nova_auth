@@ -19,7 +19,11 @@ store(Req, Actor) when is_map(Actor) ->
 fetch(Req) ->
     case nova_session:get(Req, ?SESSION_KEY) of
         {ok, Bin} when is_binary(Bin) ->
-            decode(binary_to_term(Bin));
+            try binary_to_term(Bin, [safe]) of
+                Term -> decode(Term)
+            catch
+                error:badarg -> {error, not_found}
+            end;
         _ ->
             {error, not_found}
     end.
