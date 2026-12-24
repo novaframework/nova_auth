@@ -28,3 +28,4 @@ jobs:
       elp-eqwalize-scope: 'all'
 
       extra-services-compose: 'docker-compose.ci.yml'
+    secrets: inherit
