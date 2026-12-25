@@ -25,6 +25,8 @@ can omit them entirely.
 | `user_identity_field` | `atom()` | `email` | Field used for user lookup during authentication |
 | `user_password_field` | `atom()` | `hashed_password` | Field storing the password hash on the user record |
 | `session_validity_days` | `pos_integer()` | `14` | How long session tokens remain valid (days) |
+| `access_token_validity_minutes` | `pos_integer()` | `60` | How long `nova_auth_refresh` access tokens remain valid (minutes) |
+| `refresh_token_validity_days` | `pos_integer()` | `30` | How long `nova_auth_refresh` refresh tokens remain valid (days) |
 | `confirm_validity_days` | `pos_integer()` | `3` | How long email confirmation tokens remain valid (days) |
 | `reset_validity_hours` | `pos_integer()` | `1` | How long password reset tokens remain valid (hours) |
 | `hash_algorithm` | `atom()` | `pbkdf2_sha256` | Password hashing algorithm |
