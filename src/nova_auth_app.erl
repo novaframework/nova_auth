@@ -6,10 +6,10 @@ OTP application callback for nova_auth. Starts the top-level supervisor.
 
 -export([start/2, stop/1]).
 
--doc "Start the nova_auth application and its supervision tree.".
+-doc false.
 start(_StartType, _StartArgs) ->
     nova_auth_sup:start_link().
 
--doc "Stop the nova_auth application.".
+-doc false.
 stop(_State) ->
     ok.

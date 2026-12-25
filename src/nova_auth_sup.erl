@@ -8,6 +8,7 @@ Top-level supervisor for nova_auth.
 -export([init/1]).
 
 -doc "Start the nova_auth supervisor.".
+-spec start_link() -> supervisor:startlink_ret().
 start_link() ->
     supervisor:start_link({local, ?MODULE}, ?MODULE, []).
 
