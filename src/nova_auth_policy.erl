@@ -19,8 +19,8 @@ Policy map evaluated by `nova_resource`.
 
 `action` is the action the policy applies to; every helper here uses `'_'`
 (any action). `condition` is called as `Condition(Actor, Extra)` and returns
-a boolean, except that `allow_owner/1` returns a `kura_query` filter fun for
-reads (when `Extra` has `type => read`).
+a boolean, except that `allow_owner/1` returns a `kura_query` filter fun when
+`Extra` has no `record` (reads).
 """.
 -type policy() :: #{
     action := atom(),
@@ -84,7 +84,14 @@ allow_claim(ClaimKey, Values) when is_list(Values) ->
         end
     }.
 
--doc "Allow actors who own the record (actor id matches the owner field). Denies a missing (`undefined`) actor.".
+-doc """
+Allow actors who own the record (actor id matches the owner field).
+
+With a `record` in `Extra` the condition compares its owner field with the
+actor's `id`. Without one, as for reads, it returns a `kura_query` filter
+fun that restricts the query to the actor's rows. Denies a missing
+(`undefined`) actor.
+""".
 -spec allow_owner(atom()) -> policy().
 allow_owner(OwnerField) ->
     #{
@@ -92,14 +99,13 @@ allow_owner(OwnerField) ->
         condition => fun
             (undefined, _Extra) ->
                 false;
-            (Actor, #{type := read}) ->
+            (Actor, #{record := Record}) ->
+                maps:get(OwnerField, Record, undefined) =:= maps:get(id, Actor);
+            (Actor, _Extra) ->
                 UserId = maps:get(id, Actor),
                 fun(Query) ->
                     kura_query:where(Query, {OwnerField, UserId})
-                end;
-            (Actor, Extra) ->
-                Record = maps:get(record, Extra, #{}),
-                maps:get(OwnerField, Record, undefined) =:= maps:get(id, Actor)
+                end
         end
     }.
 
