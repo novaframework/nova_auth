@@ -45,8 +45,10 @@ memberships as list claims.
 
 ### allow_owner
 
-Allow actors who own the record. For read operations, returns a query filter.
-For write operations, checks the owner field:
+Allow actors who own the record. When the condition gets a `record` in its
+extra map (writes), it checks the record's owner field against the actor's
+`id`. Without a record (reads), it returns a query filter that limits the
+query to the actor's rows:
 
 ```erlang
 nova_auth_policy:allow_owner(user_id)

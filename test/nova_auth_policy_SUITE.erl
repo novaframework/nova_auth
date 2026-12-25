@@ -19,7 +19,8 @@
     deny_all_always_false/1,
     allow_role_without_actor/1,
     allow_claim_without_actor/1,
-    allow_owner_without_actor/1
+    allow_owner_without_actor/1,
+    allow_owner_without_record_returns_filter/1
 ]).
 
 all() ->
@@ -43,7 +44,8 @@ groups() ->
             deny_all_always_false,
             allow_role_without_actor,
             allow_claim_without_actor,
-            allow_owner_without_actor
+            allow_owner_without_actor,
+            allow_owner_without_record_returns_filter
         ]}
     ].
 
@@ -116,3 +118,8 @@ allow_owner_without_actor(_Config) ->
     #{condition := Cond} = nova_auth_policy:allow_owner(user_id),
     ?assertNot(Cond(undefined, #{type => read})),
     ?assertNot(Cond(undefined, #{record => #{user_id => 1}})).
+
+allow_owner_without_record_returns_filter(_Config) ->
+    #{condition := Cond} = nova_auth_policy:allow_owner(user_id),
+    ?assert(is_function(Cond(#{id => 42}, #{}), 1)),
+    ?assert(is_function(Cond(#{id => 42}, #{type => list}), 1)).
