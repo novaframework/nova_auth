@@ -30,22 +30,26 @@ allow_authenticated() ->
         condition => fun(Actor, _Extra) -> Actor =/= undefined end
     }.
 
--doc "Allow actors whose `role` field matches one of the given roles.".
+-doc "Allow actors whose `role` field matches one of the given roles. Denies a missing (`undefined`) actor.".
 -spec allow_role(atom() | [atom()]) -> policy().
 allow_role(Role) when is_atom(Role) ->
     allow_role([Role]);
 allow_role(Roles) when is_list(Roles) ->
     #{
         action => '_',
-        condition => fun(Actor, _Extra) ->
-            UserRole = maps:get(role, Actor, undefined),
-            lists:member(UserRole, Roles)
+        condition => fun
+            (undefined, _Extra) ->
+                false;
+            (Actor, _Extra) ->
+                UserRole = maps:get(role, Actor, undefined),
+                lists:member(UserRole, Roles)
         end
     }.
 
 -doc """
 Allow actors who have a specific claim value. Works with both single-valued
-and list-valued claims (e.g., Authentik groups mapped to roles).
+and list-valued claims (e.g., Authentik groups mapped to roles). Denies a
+missing (`undefined`) actor.
 
 ```
 allow_claim(roles, admin)
@@ -58,24 +62,29 @@ allow_claim(ClaimKey, Value) when not is_list(Value) ->
 allow_claim(ClaimKey, Values) when is_list(Values) ->
     #{
         action => '_',
-        condition => fun(Actor, _Extra) ->
-            case maps:get(ClaimKey, Actor, undefined) of
-                undefined ->
-                    false;
-                ActorValue when is_list(ActorValue) ->
-                    lists:any(fun(V) -> lists:member(V, ActorValue) end, Values);
-                ActorValue ->
-                    lists:member(ActorValue, Values)
-            end
+        condition => fun
+            (undefined, _Extra) ->
+                false;
+            (Actor, _Extra) ->
+                case maps:get(ClaimKey, Actor, undefined) of
+                    undefined ->
+                        false;
+                    ActorValue when is_list(ActorValue) ->
+                        lists:any(fun(V) -> lists:member(V, ActorValue) end, Values);
+                    ActorValue ->
+                        lists:member(ActorValue, Values)
+                end
         end
     }.
 
--doc "Allow actors who own the record (actor id matches the owner field).".
+-doc "Allow actors who own the record (actor id matches the owner field). Denies a missing (`undefined`) actor.".
 -spec allow_owner(atom()) -> policy().
 allow_owner(OwnerField) ->
     #{
         action => '_',
         condition => fun
+            (undefined, _Extra) ->
+                false;
             (Actor, #{type := read}) ->
                 UserId = maps:get(id, Actor),
                 fun(Query) ->

@@ -16,7 +16,10 @@
     allow_owner_read_returns_filter/1,
     allow_owner_write_matches/1,
     allow_owner_write_no_match/1,
-    deny_all_always_false/1
+    deny_all_always_false/1,
+    allow_role_without_actor/1,
+    allow_claim_without_actor/1,
+    allow_owner_without_actor/1
 ]).
 
 all() ->
@@ -37,7 +40,10 @@ groups() ->
             allow_owner_read_returns_filter,
             allow_owner_write_matches,
             allow_owner_write_no_match,
-            deny_all_always_false
+            deny_all_always_false,
+            allow_role_without_actor,
+            allow_claim_without_actor,
+            allow_owner_without_actor
         ]}
     ].
 
@@ -97,3 +103,16 @@ allow_owner_write_no_match(_Config) ->
 deny_all_always_false(_Config) ->
     #{condition := Cond} = nova_auth_policy:deny_all(),
     ?assertNot(Cond(#{id => 1, role => admin}, #{})).
+
+allow_role_without_actor(_Config) ->
+    #{condition := Cond} = nova_auth_policy:allow_role(admin),
+    ?assertNot(Cond(undefined, #{})).
+
+allow_claim_without_actor(_Config) ->
+    #{condition := Cond} = nova_auth_policy:allow_claim(roles, admin),
+    ?assertNot(Cond(undefined, #{})).
+
+allow_owner_without_actor(_Config) ->
+    #{condition := Cond} = nova_auth_policy:allow_owner(user_id),
+    ?assertNot(Cond(undefined, #{type => read})),
+    ?assertNot(Cond(undefined, #{record => #{user_id => 1}})).
