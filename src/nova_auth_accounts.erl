@@ -37,7 +37,10 @@ authenticate(AuthMod, Identity, Password) ->
 
 -doc "Register a new user using the provided changeset function and params.".
 -spec register(module(), fun((map(), map()) -> #kura_changeset{}), map()) ->
-    {ok, map()} | {error, #kura_changeset{}}.
+    {ok, map()}
+    | {error, #kura_changeset{}}
+    | kura_repo_worker:hook_error()
+    | kura_repo_worker:write_error().
 register(AuthMod, ChangesetFun, Params) ->
     #{repo := Repo} = nova_auth:config(AuthMod),
     CS = ChangesetFun(#{}, Params),
@@ -45,7 +48,11 @@ register(AuthMod, ChangesetFun, Params) ->
 
 -doc "Change a user's password after verifying the current password. Invalidates all tokens.".
 -spec change_password(module(), map(), binary(), map()) ->
-    {ok, map()} | {error, invalid_password} | {error, #kura_changeset{}}.
+    {ok, map()}
+    | {error, invalid_password}
+    | {error, #kura_changeset{}}
+    | kura_repo_worker:hook_error()
+    | kura_repo_worker:write_error().
 change_password(AuthMod, User, CurrentPassword, NewParams) ->
     Cfg = nova_auth:config(AuthMod),
     #{repo := Repo, user_schema := UserSchema} = Cfg,
@@ -67,7 +74,11 @@ change_password(AuthMod, User, CurrentPassword, NewParams) ->
 
 -doc "Change a user's identity (e.g. email) after verifying the current password. Invalidates all tokens.".
 -spec change_identity(module(), map(), binary(), map()) ->
-    {ok, map()} | {error, invalid_password} | {error, #kura_changeset{}}.
+    {ok, map()}
+    | {error, invalid_password}
+    | {error, #kura_changeset{}}
+    | kura_repo_worker:hook_error()
+    | kura_repo_worker:write_error().
 change_identity(AuthMod, User, CurrentPassword, NewParams) ->
     Cfg = nova_auth:config(AuthMod),
     #{repo := Repo, user_schema := UserSchema} = Cfg,
