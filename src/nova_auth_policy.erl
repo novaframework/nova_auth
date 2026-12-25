@@ -4,6 +4,8 @@ Policy helpers for nova_resource authorization. Returns policy maps with
 condition functions that can be evaluated against an actor and context.
 """.
 
+-include_lib("kura/include/kura.hrl").
+
 -export([
     allow_authenticated/0,
     allow_role/1,
@@ -20,7 +22,12 @@ Policy map evaluated by `nova_resource`.
 a boolean, except that `allow_owner/1` returns a `kura_query` filter fun for
 reads (when `Extra` has `type => read`).
 """.
--type policy() :: #{action := atom(), condition := fun()}.
+-type policy() :: #{
+    action := atom(),
+    condition := fun(
+        (map() | undefined, map()) -> boolean() | fun((#kura_query{}) -> #kura_query{})
+    )
+}.
 
 -doc "Allow any authenticated (non-undefined) actor.".
 -spec allow_authenticated() -> policy().
