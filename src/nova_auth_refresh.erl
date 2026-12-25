@@ -28,6 +28,7 @@ Tokens are stored hashed via `nova_auth_token`.
 -define(ACCESS, <<"access">>).
 -define(REFRESH, <<"refresh">>).
 
+-doc "An access token and refresh token pair, both raw (unhashed) binaries to hand to the client.".
 -type tokens() :: #{access_token := binary(), refresh_token := binary()}.
 
 -doc "Issue a fresh access + refresh token pair for a user.".

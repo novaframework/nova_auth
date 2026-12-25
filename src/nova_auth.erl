@@ -19,12 +19,30 @@ nova_auth_session, etc.). OIDC-only applications can omit them entirely.
 
 -export_type([actor/0]).
 
+-doc """
+Authenticated actor stored in the session.
+
+`id` identifies the user within `provider` (for example `password` or an
+OIDC provider name). Any other atom keys, such as `role` or mapped claims,
+may be added.
+""".
 -type actor() :: #{
     id := binary() | integer(),
     provider := atom(),
     atom() => term()
 }.
 
+-doc """
+Return this module's auth configuration.
+
+Called once by `config/1`; the result is merged over the defaults and
+cached. `repo`, `user_schema` and `token_schema` are needed only by the
+password modules. Defaults: `user_identity_field => email`,
+`user_password_field => hashed_password`, `confirm_validity_days => 3`,
+`reset_validity_hours => 1`, `hash_algorithm => pbkdf2_sha256`, plus
+defaults for `session_validity_days`, `token_bytes`,
+`access_token_validity_minutes` and `refresh_token_validity_days`.
+""".
 -callback config() ->
     #{
         repo => module(),

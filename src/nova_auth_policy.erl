@@ -12,6 +12,14 @@ condition functions that can be evaluated against an actor and context.
     deny_all/0
 ]).
 
+-doc """
+Policy map evaluated by `nova_resource`.
+
+`action` is the action the policy applies to; every helper here uses `'_'`
+(any action). `condition` is called as `Condition(Actor, Extra)` and returns
+a boolean, except that `allow_owner/1` returns a `kura_query` filter fun for
+reads (when `Extra` has `type => read`).
+""".
 -type policy() :: #{action := atom(), condition := fun()}.
 
 -doc "Allow any authenticated (non-undefined) actor.".
